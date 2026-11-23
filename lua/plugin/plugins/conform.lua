@@ -63,6 +63,10 @@ Conform.formatters = {
     -- set bash/zsh indent to % spaces
     append_args = { "-i", "2" },
   },
+  rumdl = {
+    -- disable cache, otherwise rumdl creates .rumdl_cache in the project dir
+    append_args = { "--no-cache" },
+  },
 }
 
 --- Keymaps ---
