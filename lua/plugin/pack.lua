@@ -47,6 +47,7 @@ load_plugin("conform")
 load_plugin("mini")           -- collections of plugins
 load_plugin("live-preview")   -- preview Markdown/HTML in browser
 load_plugin("ts-autotag")     -- auto close/rename html tags
+load_plugin("grug-far")       -- find & replace across files
 
 -- LSP
 load_plugin("nvim-treesitter") -- treesitter configs for more languages

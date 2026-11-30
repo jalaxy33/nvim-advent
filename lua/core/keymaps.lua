@@ -3,8 +3,10 @@
 -- General keymap settings
 --
 
-vim.g.mapleader = " "      -- space for leader key
-vim.g.maplocalleader = " " -- space for local leader
+vim.g.mapleader = " "     -- space for leader key
+-- plugins put their buffer-local maps on <localleader>. Sharing the space
+-- prefix would shadow global maps (e.g. <leader>ff) inside those buffers.
+vim.g.maplocalleader = ","
 
 
 -- ===================================
