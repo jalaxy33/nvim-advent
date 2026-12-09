@@ -31,6 +31,9 @@ vim.pack.add({
 require("neo-tree").setup({
   window = { width = 35 },
   filesystem = {
+    -- OS-level watchers, so external add/delete/rename shows up without writing a buffer.
+    -- Watches each loaded folder, non-recursively; .git is skipped.
+    use_libuv_file_watcher = true,
     filtered_items = {
       hide_dotfiles = false,
       hide_gitignored = false,
