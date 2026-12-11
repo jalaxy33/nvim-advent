@@ -14,7 +14,7 @@ vim.g.mason_lsp_autoenable = false   -- auto-enable Mason installed LSP (for deb
 vim.g.treesitter_autoinstall = false -- auto-install tree-sitter-cli
 vim.g.unix_shell = "fish"            -- shell to use on linux/macos
 vim.g.win_shell = "pwsh"             -- shell to use on windows
-vim.g.github_url = "https://gh-proxy.org/https://github.com/"
+vim.g.github_url = "https://v4.gh-proxy.org/https://github.com/"
 
 if vim.g.github_url:sub(-1) ~= "/" then
   -- ensure end with '/'
