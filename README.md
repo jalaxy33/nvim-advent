@@ -51,7 +51,7 @@ If you are using NixOS, to enable dynamic linker. please make sure [nix-ld](http
     <details><summary>Easier clone for CN user</summary>
 
     ```sh
-    git clone https://gh-proxy.org/https://github.com/jalaxy33/nvim-advent ~/.config/nvim
+    git clone https://v4.gh-proxy.org/https://github.com/jalaxy33/nvim-advent ~/.config/nvim
     ```
 
     </details>
@@ -65,7 +65,7 @@ If you are using NixOS, to enable dynamic linker. please make sure [nix-ld](http
     <details><summary>Easier clone for CN user</summary>
 
     ```sh
-    git clone https://gh-proxy.org/https://github.com/jalaxy33/nvim-advent $env:LOCALAPPDATA\nvim
+    git clone https://v4.gh-proxy.org/https://github.com/jalaxy33/nvim-advent $env:LOCALAPPDATA\nvim
     ```
 
     </details>
