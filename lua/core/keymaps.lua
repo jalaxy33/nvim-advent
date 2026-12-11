@@ -3,7 +3,7 @@
 -- General keymap settings
 --
 
-vim.g.mapleader = " "     -- space for leader key
+vim.g.mapleader = " " -- space for leader key
 -- plugins put their buffer-local maps on <localleader>. Sharing the space
 -- prefix would shadow global maps (e.g. <leader>ff) inside those buffers.
 vim.g.maplocalleader = ","
@@ -126,6 +126,12 @@ vim.keymap.set("i", "<A-k>", "<esc><cmd>m .-2<cr>==gi", { desc = "Move Up" })
 vim.keymap.set("v", "<A-j>", ":<C-u>execute \"'<,'>move '>+\" . v:count1<cr>gv=gv", { desc = "Move Down" })
 vim.keymap.set("v", "<A-k>", ":<C-u>execute \"'<,'>move '<-\" . (v:count1 + 1)<cr>gv=gv", { desc = "Move Up" })
 
+-- Alt+arrows are aliases of the above: `remap` replays the key, so mode and
+-- count semantics stay in one place
+for _, alias in ipairs({ { "<A-Down>", "<A-j>", "Move Down" }, { "<A-Up>", "<A-k>", "Move Up" } }) do
+  vim.keymap.set({ "n", "i", "v" }, alias[1], alias[2], { remap = true, desc = alias[3] })
+end
+
 -- better indenting
 vim.keymap.set("x", "<", "<gv", { desc = "Indent left and Reselect" })
 vim.keymap.set("x", ">", ">gv", { desc = "Indent right and Reselect" })
@@ -185,7 +191,7 @@ vim.keymap.set({ "n", "i" }, "<F2>", vim.lsp.buf.rename, { desc = "Rename Symbol
 vim.keymap.set('i', "<A-s>", vim.lsp.buf.signature_help, { desc = "Signature help" })             -- default <C-s>
 vim.keymap.set('n', "gd", vim.lsp.buf.definition, { desc = "Go to definition" })
 
--- Formatting 
+-- Formatting
 -- default keymap, might be overrided by plugins like `conform.nvim`
 vim.keymap.set({ "n", "i", "x" }, "<A-F>", function()
   vim.lsp.buf.format({ async = true })
