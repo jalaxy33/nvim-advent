@@ -41,6 +41,7 @@ Conform.setup({
     typescriptreact = { "biome" },
     json = { "biome" },
     vue = { "biome" },
+    yaml = { "biome" },
   },
   default_format_opts = {
     lsp_format = "fallback",
@@ -66,6 +67,10 @@ Conform.formatters = {
   rumdl = {
     -- disable cache, otherwise rumdl creates .rumdl_cache in the project dir
     append_args = { "--no-cache" },
+  },
+  biome = {
+    -- keep YAML flow lists inline up to 100 chars instead of Biome's default 80
+    append_args = { "--yaml-formatter-line-width", "100" },
   },
 }
 
