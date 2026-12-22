@@ -64,6 +64,139 @@ livepreview_utils.list_supported_files = function(directory)
 end
 
 
+--- Markdown frontmatter ---
+-- live-preview.nvim's bundled markdown-it has no YAML frontmatter support, so
+-- the delimiters render as <hr> and the YAML as body text. Render it as the
+-- key/value table GitHub shows on both initial page loads and live updates;
+-- padding newlines to the original count keeps scroll sync aligned.
+
+local html_escapes = {
+  ["&"] = "&amp;",
+  ["<"] = "&lt;",
+  [">"] = "&gt;",
+  ['"'] = "&quot;",
+  ["'"] = "&#39;",
+}
+
+local function escape_html(text)
+  return (text:gsub("[&<>\"']", html_escapes))
+end
+
+local function format_frontmatter_value(lines)
+  local first = lines[1] or ""
+  local indicator = first:match("^([>|][%-+%d]*)$")
+  if indicator then
+    first = ""
+  end
+  if (first:sub(1, 1) == '"' and first:sub(-1) == '"') or (first:sub(1, 1) == "'" and first:sub(-1) == "'") then
+    first = first:sub(2, -2)
+  end
+
+  local parts = {}
+  if first ~= "" then
+    table.insert(parts, escape_html(first))
+  end
+  local sep = indicator and indicator:sub(1, 1) == ">" and " " or "<br>"
+  for i = 2, #lines do
+    table.insert(parts, escape_html(lines[i]))
+  end
+  return table.concat(parts, sep)
+end
+
+local function build_frontmatter_table(lines)
+  local entries = {}
+  local current
+  for _, line in ipairs(lines) do
+    local key, value = line:match("^([^%s#][^:]*):[ \t]*(.*)$")
+    if key then
+      current = { key = vim.trim(key), values = { value } }
+      table.insert(entries, current)
+    elseif current then
+      local trimmed = vim.trim(line)
+      if trimmed ~= "" and trimmed:sub(1, 1) ~= "#" then
+        table.insert(current.values, trimmed)
+      end
+    end
+  end
+
+  if #entries == 0 then
+    local raw = table.concat(lines, "\n")
+    if raw == "" then
+      return ""
+    end
+    return "<pre><code class=\"language-yaml\">" .. escape_html(raw):gsub("\n", "<br>") .. "</code></pre>"
+  end
+
+  local rows = {}
+  for _, entry in ipairs(entries) do
+    table.insert(
+      rows,
+      '<tr><th style="text-align:left">'
+      .. escape_html(entry.key)
+      .. "</th><td>"
+      .. format_frontmatter_value(entry.values)
+      .. "</td></tr>"
+    )
+  end
+  return '<table class="source-line" data-source-line="1"><tbody>' .. table.concat(rows) .. "</tbody></table>"
+end
+
+local function render_frontmatter(text)
+  local prefix = text:sub(1, 3) == "\239\187\191" and "\239\187\191" or ""
+  local body = text:sub(#prefix + 1)
+  local first_end = body:find("\n", 1, true)
+  if not first_end then
+    return text
+  end
+  if not body:sub(1, first_end - 1):gsub("\r$", ""):match("^%-%-%-[ \t]*$") then
+    return text
+  end
+
+  local pos = first_end + 1
+  while true do
+    local e = body:find("\n", pos, true)
+    local content = body:sub(pos, e and e - 1 or #body):gsub("\r$", "")
+    if content:match("^%-%-%-[ \t]*$") or content:match("^%.%.%.[ \t]*$") then
+      local inner = body:sub(first_end + 1, pos - 1)
+      local lines = {}
+      for line in inner:gmatch("([^\n]*)\n") do
+        table.insert(lines, (line:gsub("\r$", "")))
+      end
+
+      local consumed = body:sub(1, e or #body)
+      local newlines = select(2, consumed:gsub("\n", ""))
+      local rest = body:sub(e and e + 1 or #body + 1)
+      return prefix .. build_frontmatter_table(lines) .. string.rep("\n", newlines) .. rest
+    end
+    if not e then
+      return text
+    end
+    pos = e + 1
+  end
+end
+
+local template = require("livepreview.template")
+local websocket = require("livepreview.server.websocket")
+
+local orig_md2html = template.md2html
+template.md2html = function(md)
+  return orig_md2html(render_frontmatter(md))
+end
+
+local orig_send_json = websocket.send_json
+websocket.send_json = function(client, message)
+  if
+      message.type == "update"
+      and message.content
+      and message.filepath
+      and livepreview_utils.supported_filetype(message.filepath) == "markdown"
+  then
+    message.content = render_frontmatter(message.content)
+  end
+  return orig_send_json(client, message)
+end
+
+
 --- Keymaps ---
 
 vim.keymap.set('n', "<leader>pp", "<cmd>LivePreview pick<CR>", { desc = "Live Preview" })
