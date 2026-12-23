@@ -7,15 +7,10 @@ local M = {}
 
 -- Clean unused plugins
 local function pack_clean()
-  local active_plugins = {}
   local unused_plugins = {}
 
   for _, plugin in ipairs(vim.pack.get()) do
-    active_plugins[plugin.spec.name] = plugin.active
-  end
-
-  for _, plugin in ipairs(vim.pack.get()) do
-    if not active_plugins[plugin.spec.name] then
+    if not plugin.active then
       table.insert(unused_plugins, plugin.spec.name)
     end
   end
