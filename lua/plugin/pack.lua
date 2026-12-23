@@ -50,6 +50,7 @@ load_plugin("ts-autotag")     -- auto close/rename html tags
 load_plugin("grug-far")       -- find & replace across files
 
 -- LSP
-load_plugin("nvim-treesitter") -- treesitter configs for more languages
-load_plugin("nvim-lspconfig")  -- quickstart LSP configs
-load_plugin("mason")           -- LSP installation
+load_plugin("nvim-treesitter")    -- treesitter configs for more languages
+load_plugin("nvim-lspconfig")     -- quickstart LSP configs
+load_plugin("native-completion")  -- settings for native completion
+load_plugin("mason")              -- LSP installation

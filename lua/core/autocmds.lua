@@ -62,7 +62,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
     -- end
 
     -- Enable auto-completion. Note: Use CTRL-Y to select an item. |complete_CTRL-Y|
-    if vim.g.native_autocomplete -- only set this when using native autocomplete
+    if vim.g.completion_engine == "native"
         and client:supports_method('textDocument/completion') then
       -- Optional: trigger autocompletion on EVERY keypress. May be slow!
       -- local chars = {}; for i = 32, 126 do table.insert(chars, string.char(i)) end
@@ -94,7 +94,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
 
 
 -- Auto signature help (native autocomplete does not provide it).
-if vim.g.native_autocomplete then
+if vim.g.completion_engine == "native" then
   local sig_group = vim.api.nvim_create_augroup("UserAutoSignature", { clear = true })
   local sig_timer = vim.uv.new_timer()
   local sig_ns = vim.api.nvim_create_namespace("UserAutoSignature")

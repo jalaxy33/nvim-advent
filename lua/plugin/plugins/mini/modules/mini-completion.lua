@@ -3,21 +3,11 @@
 --  https://github.com/nvim-mini/mini.nvim/blob/main/readmes/mini-completion.md
 --
 
---- Filepath completion ---
-
--- In-process LSP server feeding file paths into completion. Used with both
--- `mini.completion` and native `vim.lsp.completion`.
-vim.lsp.config("filepaths_ls", {
-  settings = {
-    insert_dir_trailing_slash = true, -- keep `/` so the next level starts right away
-    sort = "dir_first",
-    max_items = 200,                  -- `pumheight` is 8, 1000 items is waste
-  },
-})
-vim.lsp.enable("filepaths_ls")
-
 -- early return when disabled
-if vim.g.native_autocomplete then return end
+if vim.g.completion_engine ~= "mini" then return end
+
+-- mini.completion has no built-in filepath source; reuse filepaths_ls.
+require("plugin.plugins.filepaths-ls").setup()
 
 --- Initialization ---
 

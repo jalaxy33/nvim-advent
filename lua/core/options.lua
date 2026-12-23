@@ -9,7 +9,8 @@
 -- ===================================
 
 vim.g.format_on_save = false
-vim.g.native_autocomplete = true     -- use built-in autocomplete
+vim.g.completion_engine = "native"   -- "native" or "mini"; other values disable both
+vim.g.filepath_completion = true     -- set false to disable engine-declared path completion
 vim.g.mason_lsp_autoenable = false   -- auto-enable Mason installed LSP (for debugging)
 vim.g.treesitter_autoinstall = false -- auto-install tree-sitter-cli
 vim.g.unix_shell = vim.env.SHELL     -- shell to use on linux/macos
@@ -117,7 +118,7 @@ end
 -- ===================================
 
 -- native autocomplete
-if vim.g.native_autocomplete then
+if vim.g.completion_engine == "native" then
   vim.opt.autocomplete = true                   -- enable built-in autocomplete, press <C-e> to exit
   vim.opt.complete:append('o')                  -- integrate completion with LSP
   vim.opt.complete:remove('t')                  -- tags source causes visible lags

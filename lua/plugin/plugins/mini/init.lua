@@ -11,9 +11,6 @@ local get_repo = require("plugin.utils.pack-helper").get_repo
 
 vim.pack.add({
   get_repo("nvim-mini/mini.nvim"),
-
-  -- optional dependency for `mini.completion`
-  get_repo("antonk52/filepaths_ls.nvim"),
 })
 
 
