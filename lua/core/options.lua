@@ -47,6 +47,7 @@ vim.opt.number = true
 vim.opt.relativenumber = false
 vim.opt.cursorline = true
 vim.opt.scrolloff = 8                   -- keep % lines above/below cursor
+vim.opt.scrolloffpad = 1                -- allow centering cursor at end of file
 vim.opt.sidescrolloff = 8               -- keep % lines left/right of cursor
 vim.opt.showmatch = true                -- hightlights matching brackets
 vim.opt.signcolumn = "yes"              -- show diagnostic on the left of linenumber
@@ -78,6 +79,7 @@ vim.opt.laststatus = 3                         -- allow full statusline
 
 vim.opt.cmdheight = 1                          -- command line height. 0 means only show command line when necessary
 vim.opt.shortmess:append("c")                  -- keep command line clean by hiding completion messages
+vim.opt.shortmess:append("u")                  -- silence undo/redo messages
 
 vim.opt.backup = false                         -- do not create a backup file
 vim.opt.writebackup = false                    -- do not write to a backup file

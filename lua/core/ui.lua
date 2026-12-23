@@ -7,18 +7,14 @@
 vim.opt.termguicolors = true
 vim.cmd.colorscheme("catppuccin") -- built-in color theme
 
--- enable experimental `ui2` (v0.12)
+-- experimental `ui2` message/cmdline UI (still experimental in 0.13)
 --  hit `g<` to jump into message buffer
 require('vim._core.ui2').enable({
   enable = true, -- Whether to enable or disable the UI
-  -- msg = {
-  --   target = "cmd",
-  --   paper = { height = 0.5 },
-  --   dialog = { height = 0.5 },
-  --   cmd = { height = 0.5 },
-  --   msg = { height = 0.5 },
-  -- }
 })
+
+-- ui2: enter pager from a collapsed message and keep messages visible for 4s
+vim.opt.messagesopt:append("pager:<CR>,timeout:4000")
 
 -- ===================================
 -- Split separators

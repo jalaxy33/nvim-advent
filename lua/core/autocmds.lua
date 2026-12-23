@@ -15,11 +15,11 @@ local M = { lsp_completion_convert = nil }
 -- ===================================
 
 
--- Highlight when yanking (copying) text
+-- Highlight when yanking (copying) or putting text
 --   Try it with `yap` in normal mode
 --   See `:help vim.hl.hl_op()`
-vim.api.nvim_create_autocmd("TextYankPost", {
-  desc = "Highlight when yanking (copying) text",
+vim.api.nvim_create_autocmd({ "TextYankPost", "TextPutPost" }, {
+  desc = "Highlight when yanking or putting text",
   group = augroup,
   callback = function()
     vim.hl.hl_op()
@@ -82,7 +82,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
         and client:supports_method('textDocument/formatting') then
       vim.api.nvim_create_autocmd('BufWritePre', {
         group = augroup,
-        buffer = ev.buf,
+        buf = ev.buf,
         callback = function()
           if package.loaded["conform"] then return end
           vim.lsp.buf.format({ bufnr = ev.buf, id = client.id, timeout_ms = 1000 })

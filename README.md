@@ -4,7 +4,7 @@ My debloated [NeoVim](https://neovim.io/) configs, guided by KISS (Keep It Simpl
 
 ## Requirements
 
-- [Neovim](https://neovim.io/) 0.12 or newer
+- [Neovim](https://neovim.io/) 0.13 or newer
 - a [Nerd Font](https://www.nerdfonts.com/) (Optional)
 - Node.js and [npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm)
 - [`tree-sitter-cli`](https://github.com/tree-sitter/tree-sitter/blob/master/crates/cli/README.md): Install via package manager, **not npm**.
