@@ -1,0 +1,26 @@
+/* Match GitHub's footnote layout; markdown-it-footnote emits its own separator. */
+.markdown-body hr.footnotes-sep {
+  display: none;
+}
+
+.markdown-body .footnotes {
+  margin-top: 32px;
+  padding-top: 8px;
+}
+
+.markdown-body .footnotes-list {
+  margin-bottom: 0;
+}
+
+.markdown-body .footnote-item p {
+  margin-bottom: 4px;
+}
+
+.markdown-body .footnote-item:last-child p {
+  margin-bottom: 0;
+}
+
+.markdown-body .footnote-ref a,
+.markdown-body .footnote-backref {
+  text-decoration: none;
+}

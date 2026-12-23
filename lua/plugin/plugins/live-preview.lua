@@ -175,12 +175,64 @@ local function render_frontmatter(text)
   end
 end
 
+--- Markdown extensions ---
+-- live-preview.nvim bundles markdown-it without GitHub extensions, URL
+-- linkification, heading anchors, or HTML sanitization. Serve the vendored
+-- plugins and CSS beside its static assets, and load them before main.js so both
+-- the initial render and live updates use the same parser.
+
+local config_root = vim.fs.root(debug.getinfo(1, "S").source:sub(2), "init.lua") or vim.fn.stdpath("config")
+local markdown_assets = {
+  ["/live-preview.nvim/static/markdown/markdown-it-footnote.min.js"] = "markdown-it-footnote.min.js",
+  ["/live-preview.nvim/static/markdown/markdown-it-task-lists.min.js"] = "markdown-it-task-lists.min.js",
+  ["/live-preview.nvim/static/markdown/markdown-it-github-alerts.js"] = "markdown-it-github-alerts.js",
+  ["/live-preview.nvim/static/markdown/markdown-it-anchor.umd.js"] = "markdown-it-anchor.umd.js",
+  ["/live-preview.nvim/static/markdown/github-slugger.js"] = "github-slugger.js",
+  ["/live-preview.nvim/static/markdown/purify.min.js"] = "purify.min.js",
+  ["/live-preview.nvim/static/markdown/markdown-init.js"] = "markdown-init.js",
+  ["/live-preview.nvim/static/markdown/footnotes.css"] = "footnotes.css",
+}
+
+local livepreview_server = require("livepreview.server")
+local orig_routes = livepreview_server.Server.routes
+livepreview_server.Server.routes = function(self, path)
+  local asset = markdown_assets[path]
+  if asset then
+    return vim.fs.joinpath(config_root, "static", "live-preview", asset)
+  end
+  return orig_routes(self, path)
+end
+
 local template = require("livepreview.template")
 local websocket = require("livepreview.server.websocket")
 
+local function inject_markdown_assets(html)
+  local css_link = '<link rel="stylesheet" href="/live-preview.nvim/static/markdown/footnotes.css">'
+  local head_end = html:find("</head>", 1, true)
+  if head_end then
+    html = html:sub(1, head_end - 1) .. css_link .. html:sub(head_end)
+  end
+
+  local scripts = {
+    "<script defer src='/live-preview.nvim/static/markdown/markdown-it-footnote.min.js'></script>",
+    "<script defer src='/live-preview.nvim/static/markdown/markdown-it-task-lists.min.js'></script>",
+    "<script defer src='/live-preview.nvim/static/markdown/markdown-it-github-alerts.js'></script>",
+    "<script defer src='/live-preview.nvim/static/markdown/markdown-it-anchor.umd.js'></script>",
+    "<script defer src='/live-preview.nvim/static/markdown/github-slugger.js'></script>",
+    "<script defer src='/live-preview.nvim/static/markdown/purify.min.js'></script>",
+    "<script defer src='/live-preview.nvim/static/markdown/markdown-init.js'></script>",
+  }
+  local main_script = "<script defer src='/live-preview.nvim/static/markdown/main.js'></script>"
+  local script_pos = html:find(main_script, 1, true)
+  if script_pos then
+    html = html:sub(1, script_pos - 1) .. table.concat(scripts) .. html:sub(script_pos)
+  end
+  return html
+end
+
 local orig_md2html = template.md2html
 template.md2html = function(md)
-  return orig_md2html(render_frontmatter(md))
+  return inject_markdown_assets(orig_md2html(render_frontmatter(md)))
 end
 
 local orig_send_json = websocket.send_json
