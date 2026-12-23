@@ -23,7 +23,8 @@ vim.keymap.set("n", "<C-a>", "<cmd>normal ggVG<cr>", { desc = "Select all" })
 vim.keymap.set("n", "<leader>qq", "<cmd>qa<cr>", { desc = "Quit All" })
 
 -- Restart editor
-vim.keymap.set("n", "<leader>re", ":restart<cr>", { desc = "Restart neovim" })
+-- `:restart` restores the session in 0.13; "!" keeps the old clean restart.
+vim.keymap.set("n", "<leader>re", ":restart!<cr>", { desc = "Restart neovim" })
 
 -- clear search
 vim.keymap.set({ "n", "i", "s" }, "<esc>", function()
@@ -95,17 +96,22 @@ vim.keymap.set("n", "<leader>sv", ":vsplit<cr>", { desc = "Split window Vertical
 vim.keymap.set("n", "<leader>sh", ":split<cr>", { desc = "Split window Horizontally" }) -- or `<C-w>s`
 vim.keymap.set("n", "<leader>wd", "<C-w>c", { desc = "Delete window" })
 
--- Move to window using <ctrl> hjkl
-vim.keymap.set("n", "<C-h>", "<C-w>h", { desc = "Move to left window" })
-vim.keymap.set("n", "<C-j>", "<C-w>j", { desc = "Move to bottom window" })
-vim.keymap.set("n", "<C-k>", "<C-w>k", { desc = "Move to top window" })
-vim.keymap.set("n", "<C-l>", "<C-w>l", { desc = "Move to right window" })
+-- Move to window using Ctrl+arrow keys (keeps 0.13's default `<C-l>` free)
+vim.keymap.set("n", "<C-Left>", "<C-w>h", { desc = "Move to left window" })
+vim.keymap.set("n", "<C-Down>", "<C-w>j", { desc = "Move to bottom window" })
+vim.keymap.set("n", "<C-Up>", "<C-w>k", { desc = "Move to top window" })
+vim.keymap.set("n", "<C-Right>", "<C-w>l", { desc = "Move to right window" })
 
--- Resize window using <ctrl> arrow keys
-vim.keymap.set("n", "<C-Up>", "<cmd>resize +2<cr>", { desc = "Increase Window Height" })
-vim.keymap.set("n", "<C-Down>", "<cmd>resize -2<cr>", { desc = "Decrease Window Height" })
-vim.keymap.set("n", "<C-Left>", "<cmd>vertical resize -2<cr>", { desc = "Decrease Window Width" })
-vim.keymap.set("n", "<C-Right>", "<cmd>vertical resize +2<cr>", { desc = "Increase Window Width" })
+-- Resize window using Ctrl+Alt+arrow keys. A direct chord avoids the
+-- `<C-w>` prefix racing with the Ctrl+arrow window-switch mappings.
+for _, map in ipairs({
+  { "Left",  "<cmd>vertical resize -2<cr>", "Decrease Window Width" },
+  { "Right", "<cmd>vertical resize +2<cr>", "Increase Window Width" },
+  { "Up",    "<cmd>resize +2<cr>",          "Increase Window Height" },
+  { "Down",  "<cmd>resize -2<cr>",          "Decrease Window Height" },
+}) do
+  vim.keymap.set("n", "<C-A-" .. map[1] .. ">", map[2], { desc = map[3] })
+end
 
 
 
@@ -164,6 +170,17 @@ vim.keymap.set("n", "<leader>S", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><
 -- Exit terminal mode
 vim.keymap.set('t', "<esc><esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
 
+-- Snippet navigation: match mini.snippets' <C-l>/<C-h> for native vim.snippet
+local function snippet_jump(direction, key)
+  return function()
+    if vim.snippet.active({ direction = direction }) then
+      return string.format("<Cmd>lua vim.snippet.jump(%d)<CR>", direction)
+    end
+    return key
+  end
+end
+vim.keymap.set({ "i", "s" }, "<C-l>", snippet_jump(1, "<C-l>"), { expr = true, silent = true, desc = "Jump to next snippet tabstop" })
+
 
 
 -- ===================================
@@ -186,7 +203,9 @@ vim.keymap.set('t', "<esc><esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" }
 
 
 -- LSP
-vim.keymap.set("i", "<C-h>", vim.lsp.omnifunc, { desc = "Trigger completetion Hint" })            -- or `<C-x><C-o>`
+vim.keymap.set("i", "<C-Space>", vim.lsp.completion.get, { desc = "Trigger LSP completion" })
+-- <C-h>: jump to previous snippet tabstop, otherwise trigger LSP completion
+vim.keymap.set("i", "<C-h>", snippet_jump(-1, "<C-x><C-o>"), { expr = true, silent = true, desc = "Jump to previous snippet tabstop or LSP completion" })
 vim.keymap.set({ "n", "i" }, "<F2>", vim.lsp.buf.rename, { desc = "Rename Symbol under cursor" }) -- or `grn`
 vim.keymap.set('i', "<A-s>", vim.lsp.buf.signature_help, { desc = "Signature help" })             -- default <C-s>
 vim.keymap.set('n', "gd", vim.lsp.buf.definition, { desc = "Go to definition" })
@@ -194,7 +213,7 @@ vim.keymap.set('n', "gd", vim.lsp.buf.definition, { desc = "Go to definition" })
 -- Formatting
 -- default keymap, might be overrided by plugins like `conform.nvim`
 vim.keymap.set({ "n", "i", "x" }, "<A-F>", function()
-  vim.lsp.buf.format({ async = true })
+  vim.lsp.buf.format({ async = true, timeout_ms = 1000 })
   -- notify formatting message
   local filepath = vim.fn.expand("%")
   vim.notify(filepath .. " formatted (or failed).")
