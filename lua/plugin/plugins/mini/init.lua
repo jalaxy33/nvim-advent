@@ -32,9 +32,6 @@ end
 require('mini.statusline').setup()
 
 
--- extend a/i behaviors
-require("mini.ai").setup()
-
 -- command line completion
 require("mini.cmdline").setup({
   autocorrect = { enable = false },
