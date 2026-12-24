@@ -1,7 +1,6 @@
--- `filepaths_ls.nvim` using vim.pack
---
--- Shared filepath completion LSP server. Completion engines that do not have
--- a built-in filepath source call `setup()` explicitly.
+-- Shared filepath completion LSP server (lsp/filepaths_ls.lua, patched
+-- upstream filepaths_ls.nvim). Completion engines that do not have a
+-- built-in filepath source call `setup()` explicitly.
 --
 
 local M = {}
@@ -11,12 +10,6 @@ local configured = false
 function M.setup()
   if configured or vim.g.filepath_completion == false then return end
   configured = true
-
-  local get_repo = require("plugin.utils.pack-helper").get_repo
-
-  vim.pack.add({
-    get_repo("antonk52/filepaths_ls.nvim"),
-  })
 
   vim.lsp.config("filepaths_ls", {
     settings = {
