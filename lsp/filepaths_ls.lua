@@ -26,7 +26,7 @@
 
 local protocol = vim.lsp.protocol
 
-local uv = vim.uv or vim.loop
+local uv = vim.uv
 
 local METHODS = protocol.Methods
 local ITEM_KIND = protocol.CompletionItemKind
@@ -79,7 +79,7 @@ end
 ---@param character integer
 ---@return integer
 local function byte_index_from_lsp_character(line, character)
-  local ok, byteidx = pcall(vim.str_byteindex, line, character, true)
+  local ok, byteidx = pcall(vim.str_byteindex, line, 'utf-16', character, true)
   if ok and type(byteidx) == 'number' then
     return byteidx
   end
@@ -94,7 +94,7 @@ local function get_line_from_uri(uri, row)
     return nil
   end
 
-  local bufnr = vim.uri_to_bufnr(uri)
+  local bufnr = vim.uri.to_buf(uri)
   if not bufnr or bufnr == -1 or not vim.api.nvim_buf_is_loaded(bufnr) then
     return nil
   end
@@ -153,7 +153,7 @@ end
 ---@param dir_part string
 ---@return string?
 local function resolve_scan_dir(document_uri, dir_part)
-  local file = vim.uri_to_fname(document_uri)
+  local file = vim.uri.to_fname(document_uri)
   if not file or file == '' then
     return nil
   end
